@@ -11,9 +11,11 @@ public class PlayerMovement : MonoBehaviour
     [SerializeField] private float moveSpeed = 5f;
     [SerializeField] private float rotationSpeed = 10f;
     [SerializeField] private float gravityMultiplier = 1f;
+    [SerializeField] private float jumpHeight = 1f;
 
     private float _gravity = -9.81f;
-    private float _gravityVelocity;
+    private float _verticalVelocity;
+    private bool _jumpRequested = false;
     private Vector2 _moveInput;
     private Vector3 _moveDirection;
 
@@ -47,6 +49,14 @@ public class PlayerMovement : MonoBehaviour
         _moveInput = context.ReadValue<Vector2>();
     }
 
+    public void OnJump(InputAction.CallbackContext context)
+    {
+        if (context.performed)
+        {
+            _jumpRequested = true;
+        }
+    }
+
     private void MovePlayer()
     {
         Vector3 forward = cameraTransform.forward;
@@ -60,11 +70,11 @@ public class PlayerMovement : MonoBehaviour
 
         Vector3 horizontalMoveDirection = forward * _moveInput.y + right * _moveInput.x;
 
-        CalculateGravity();
+        CalculateVerticalVelocity();
         _moveDirection = horizontalMoveDirection;
 
         Vector3 finalMoviment = _moveDirection;
-        finalMoviment.y = _gravityVelocity;
+        finalMoviment.y = _verticalVelocity;
 
         controller.Move(finalMoviment * moveSpeed * Time.deltaTime);
     }
@@ -78,14 +88,20 @@ public class PlayerMovement : MonoBehaviour
         }
     }
 
-    private void CalculateGravity()
+    private void CalculateVerticalVelocity()
     {
-        if(controller.isGrounded && _gravityVelocity < 0f)
+        if (controller.isGrounded && _jumpRequested)
         {
-            _gravityVelocity = -1f;
+            _verticalVelocity = Mathf.Sqrt(jumpHeight * -2f * _gravity);       
+        }
+        _jumpRequested = false;
+
+        if (controller.isGrounded && _verticalVelocity < 0f)
+        {
+            _verticalVelocity = -1f;
         } else
         {
-            _gravityVelocity += _gravity * gravityMultiplier * Time.deltaTime;
+            _verticalVelocity += _gravity * gravityMultiplier * Time.deltaTime;
         } 
     }
 }
