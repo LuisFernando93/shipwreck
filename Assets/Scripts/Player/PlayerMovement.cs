@@ -32,6 +32,7 @@ public class PlayerMovement : MonoBehaviour
     {
         if (player.playerClimb.isClimbing)
         {
+            if (!player.playerClimb.isRotated) player.playerClimb.RotateToClimb(rotationSpeed);
             player.playerClimb.ClimbMovement(_moveInput);
         } else
         {

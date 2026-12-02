@@ -10,6 +10,7 @@ public class PlayerClimb : MonoBehaviour
 
     private CharacterController controller;
     public bool isClimbing {  get; private set; } = false;
+    public bool isRotated { get; private set; } = false;
     private Vector3 wallNormal, wallRight;
 
     private void Awake()
@@ -21,8 +22,15 @@ public class PlayerClimb : MonoBehaviour
     void Update()
     {
 
-        if (IsClimbableWall()) isClimbing = true;
-        if (!IsClimbableWall()) isClimbing = false;
+        if (IsClimbableWall())
+        {
+            isClimbing = true;
+        }
+        else
+        {
+            isClimbing = false;
+            isRotated = false;
+        }
     }
 
     private bool IsClimbableWall()
@@ -38,9 +46,21 @@ public class PlayerClimb : MonoBehaviour
         return wallDetected;
     }
 
+    public void RotateToClimb(float rotationSpeed)
+    {
+        Vector3 lookDirection = -wallNormal;
+        lookDirection.y = 0f; // Mantém o jogador ereto (não inclina para cima/baixo)
+        if (lookDirection.sqrMagnitude > 0.01f)
+        {
+            Quaternion targetRotation = Quaternion.LookRotation(lookDirection);
+            transform.rotation = targetRotation;
+            isRotated = true;
+        }
+
+    }
+
     public void ClimbMovement( Vector2 moveInput)
     {
-        // Move o jogador para cima ou para baixo
         Vector3 climbVelocity = (Vector3.up * moveInput.y * climbSpeed) + (wallRight * moveInput.x * horizontalClimbSpeed);
 
         // Empurra o jogador contra a parede para ele não se afastar
