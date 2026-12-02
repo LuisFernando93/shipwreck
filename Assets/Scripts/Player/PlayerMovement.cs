@@ -15,18 +15,27 @@ public class PlayerMovement : MonoBehaviour
     Vector3 _moveDirection;
 
     CharacterController controller;
+    Player player;
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Awake()
     {
         controller = GetComponent<CharacterController>();
+        player = GetComponent<Player>();
     }
 
     // Update is called once per frame
     void Update()
     {
-        MovePlayer();
-        RotatePlayer();
+        if (player.playerClimb.isClimbing)
+        {
+            player.playerClimb.ClimbMovement(_moveInput);
+        } else
+        {
+            MovePlayer();
+            RotatePlayer();
+        }
+
     }
 
     public void OnMove(InputAction.CallbackContext context)
@@ -58,4 +67,5 @@ public class PlayerMovement : MonoBehaviour
             transform.rotation = Quaternion.Slerp(transform.rotation, toRotation, rotationSpeed * Time.deltaTime);
         }
     }
+
 }

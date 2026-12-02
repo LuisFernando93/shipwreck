@@ -5,11 +5,12 @@ public class PlayerClimb : MonoBehaviour
     public LayerMask climbableMask;
     [SerializeField] private float detectionClimbDistance = 0.6f;
     [SerializeField] private float climbSpeed = 3f;
+    [SerializeField] private float horizontalClimbSpeed = 1f;
     [SerializeField] private float stickToWallForce = 5f;
 
     private CharacterController controller;
     public bool isClimbing {  get; private set; } = false;
-    private Vector3 wallNormal;
+    private Vector3 wallNormal, wallRight;
 
     private void Awake()
     {
@@ -29,17 +30,18 @@ public class PlayerClimb : MonoBehaviour
         bool wallDetected;
         RaycastHit hit;
         wallDetected = Physics.Raycast(transform.position, transform.forward, out hit, detectionClimbDistance, climbableMask);
-        if (wallDetected) wallNormal = hit.normal;
+        if (wallDetected) 
+        {
+            wallNormal = hit.normal;
+            wallRight = -Vector3.Cross(Vector3.up, wallNormal).normalized;
+        }
         return wallDetected;
     }
 
-    private void ClimbMovement()
+    public void ClimbMovement( Vector2 moveInput)
     {
-        // Pega o input vertical (W/S ou setas para cima/baixo)
-        float verticalInput = Input.GetAxisRaw("Vertical");
-
         // Move o jogador para cima ou para baixo
-        Vector3 climbVelocity = Vector3.up * verticalInput * climbSpeed;
+        Vector3 climbVelocity = (Vector3.up * moveInput.y * climbSpeed) + (wallRight * moveInput.x * horizontalClimbSpeed);
 
         // Empurra o jogador contra a parede para ele não se afastar
         // O -wallNormal é a direção oposta à face da parede (para dentro dela)
