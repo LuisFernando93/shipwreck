@@ -10,9 +10,12 @@ public class PlayerMovement : MonoBehaviour
     [SerializeField] private Transform cameraTransform;
     [SerializeField] private float moveSpeed = 5f;
     [SerializeField] private float rotationSpeed = 10f;
+    [SerializeField] private float gravityMultiplier = 1f;
 
-    Vector2 _moveInput;
-    Vector3 _moveDirection;
+    private float _gravity = -9.81f;
+    private float _gravityVelocity;
+    private Vector2 _moveInput;
+    private Vector3 _moveDirection;
 
     CharacterController controller;
     Player player;
@@ -54,9 +57,15 @@ public class PlayerMovement : MonoBehaviour
         forward.Normalize();
         right.Normalize();
 
-        _moveDirection = forward * _moveInput.y + right * _moveInput.x;
+        Vector3 horizontalMoveDirection = forward * _moveInput.y + right * _moveInput.x;
 
-        controller.Move(_moveDirection * moveSpeed * Time.deltaTime);
+        CalculateGravity();
+        _moveDirection = horizontalMoveDirection;
+
+        Vector3 finalMoviment = _moveDirection;
+        finalMoviment.y = _gravityVelocity;
+
+        controller.Move(finalMoviment * moveSpeed * Time.deltaTime);
     }
 
     private void RotatePlayer()
@@ -68,4 +77,14 @@ public class PlayerMovement : MonoBehaviour
         }
     }
 
+    private void CalculateGravity()
+    {
+        if(controller.isGrounded && _gravityVelocity < 0f)
+        {
+            _gravityVelocity = -1f;
+        } else
+        {
+            _gravityVelocity += _gravity * gravityMultiplier * Time.deltaTime;
+        } 
+    }
 }
